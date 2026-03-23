@@ -1,0 +1,39 @@
+package io.github.magneticraft.datagen.providers.loot;
+
+import io.github.magneticraft.register.MGCBlocks;
+import io.github.magneticraft.util.MGCResource;
+import net.minecraft.data.loot.BlockLootSubProvider;
+import net.minecraft.world.flag.FeatureFlags;
+import net.minecraft.world.level.block.Block;
+import net.minecraftforge.registries.RegistryObject;
+
+import java.util.Set;
+
+public class MGCBlockLootProvider extends BlockLootSubProvider {
+    public MGCBlockLootProvider() {
+        super(Set.of(), FeatureFlags.REGISTRY.allFlags());
+    }
+
+    @Override
+    protected void generate() {
+        for (MGCResource resource : MGCResource.values()) {
+            if (resource.hasOre()) {
+                this.dropSelf(MGCBlocks.STORAGE_BLOCKS.get(resource).get());
+                this.dropSelf(MGCBlocks.ORES.get(resource).get());
+            }
+        }
+        this.dropSelf(MGCBlocks.LIMESTONE.get());
+        this.dropSelf(MGCBlocks.BURNT_LIMESTONE.get());
+        this.dropSelf(MGCBlocks.LIMESTONE_COBBLE.get());
+        this.dropSelf(MGCBlocks.BURNT_LIMESTONE_COBBLE.get());
+        this.dropSelf(MGCBlocks.LIMESTONE_BRICKS.get());
+        this.dropSelf(MGCBlocks.BURNT_LIMESTONE_BRICKS.get());
+        this.dropSelf(MGCBlocks.LIMESTONE_TILES.get());
+        this.dropSelf(MGCBlocks.INVERTED_LIMESTONE_TILES.get());
+    }
+
+    @Override
+    protected Iterable<Block> getKnownBlocks() {
+        return MGCBlocks.BLOCKS.getEntries().stream().map(RegistryObject::get)::iterator;
+    }
+}
