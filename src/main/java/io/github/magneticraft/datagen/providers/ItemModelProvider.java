@@ -4,11 +4,10 @@ import io.github.magneticraft.Magneticraft;
 import io.github.magneticraft.register.MGCItems;
 import io.github.magneticraft.util.MGCResource;
 import net.minecraft.data.PackOutput;
-import net.minecraftforge.client.model.generators.ItemModelProvider;
 import net.minecraftforge.common.data.ExistingFileHelper;
 
-public class MGCItemModelProvider extends ItemModelProvider {
-    public MGCItemModelProvider(PackOutput output, ExistingFileHelper existingFileHelper) {
+public class ItemModelProvider extends net.minecraftforge.client.model.generators.ItemModelProvider {
+    public ItemModelProvider(PackOutput output, ExistingFileHelper existingFileHelper) {
         super(output, Magneticraft.MODID, existingFileHelper);
     }
 
@@ -41,5 +40,9 @@ public class MGCItemModelProvider extends ItemModelProvider {
         basicItem(MGCItems.FINE_COPPER_WIRE.get());
         basicItem(MGCItems.MOTOR.get());
         basicItem(MGCItems.ALTERNATOR.get());
+
+        basicItem(MGCItems.STONE_HAMMER.get());
+        basicItem(MGCItems.IRON_HAMMER.get());
+        basicItem(MGCItems.STEEL_HAMMER.get());
     }
 }

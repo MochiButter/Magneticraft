@@ -1,0 +1,17 @@
+{
+  "crushing_final": {
+    "subtitles": "sounds.magneticraft.crushing_final",
+    "sounds": [
+      "magneticraft:crushing_final1",
+      "magneticraft:crushing_final2"
+    ]
+  },
+  "crushing_hit": {
+    "subtitles": "sounds.magneticraft.crushing_hit",
+    "sounds": [
+      "magneticraft:crushing_hit1",
+      "magneticraft:crushing_hit2",
+      "magneticraft:crushing_hit3"
+    ]
+  }
+}

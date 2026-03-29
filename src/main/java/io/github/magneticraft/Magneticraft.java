@@ -1,9 +1,7 @@
 package io.github.magneticraft;
 
 import com.mojang.logging.LogUtils;
-import io.github.magneticraft.register.MGCBlocks;
-import io.github.magneticraft.register.MGCCreativeTabs;
-import io.github.magneticraft.register.MGCItems;
+import io.github.magneticraft.register.*;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
@@ -27,7 +25,10 @@ public class Magneticraft
 
         MGCItems.register(modEventBus);
         MGCBlocks.register(modEventBus);
+        MGCBlockEntities.register(modEventBus);
         MGCCreativeTabs.register(modEventBus);
+        MGCRecipes.register(modEventBus);
+        MGCSounds.register(modEventBus);
 
         modEventBus.addListener(this::commonSetup);
         MinecraftForge.EVENT_BUS.register(this);

@@ -113,6 +113,10 @@
   "item.magneticraft.motor": "Motor",
   "item.magneticraft.alternator": "Alternator",
 
+  "item.magneticraft.stone_hammer": "Stone Hammer",
+  "item.magneticraft.iron_hammer": "Iron Hammer",
+  "item.magneticraft.steel_hammer": "Steel Hammer",
+
   "block.magneticraft.limestone": "Limestone",
   "block.magneticraft.limestone_bricks": "Limestone Bricks",
   "block.magneticraft.limestone_cobblestone": "Limestone Cobblestone",
@@ -122,5 +126,12 @@
   "block.magneticraft.limestone_tiles": "Limestone Tiles",
   "block.magneticraft.inverted_limestone_tiles": "Inverted Limestone Tiles",
 
-  "creativetab.magneticraft_tab": "Magneticraft"
+  "block.magneticraft.crushing_table": "Crushing Table",
+
+  "creativetab.magneticraft_tab": "Magneticraft",
+
+  "jei.magneticraft.crushinglevel.stone": "Mining Level: Stone",
+  "jei.magneticraft.crushinglevel.iron": "Mining Level: Iron",
+  "jei.magneticraft.crushinglevel.steel": "Mining Level: Steel",
+  "jei.magneticraft.crushinglevel.any": "Mining Level: Any"
 }

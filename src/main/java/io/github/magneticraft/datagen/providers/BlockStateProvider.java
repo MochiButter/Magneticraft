@@ -5,12 +5,12 @@ import io.github.magneticraft.register.MGCBlocks;
 import io.github.magneticraft.util.MGCResource;
 import net.minecraft.data.PackOutput;
 import net.minecraft.world.level.block.Block;
-import net.minecraftforge.client.model.generators.BlockStateProvider;
+import net.minecraftforge.client.model.generators.ModelFile;
 import net.minecraftforge.common.data.ExistingFileHelper;
 import net.minecraftforge.registries.RegistryObject;
 
-public class MGCBlockStateProvider extends BlockStateProvider {
-    public MGCBlockStateProvider(PackOutput output, ExistingFileHelper exFileHelper) {
+public class BlockStateProvider extends net.minecraftforge.client.model.generators.BlockStateProvider {
+    public BlockStateProvider(PackOutput output, ExistingFileHelper exFileHelper) {
         super(output, Magneticraft.MODID, exFileHelper);
     }
 
@@ -31,6 +31,9 @@ public class MGCBlockStateProvider extends BlockStateProvider {
         blockWithItem(MGCBlocks.BURNT_LIMESTONE_BRICKS);
         blockWithItem(MGCBlocks.LIMESTONE_TILES);
         blockWithItem(MGCBlocks.INVERTED_LIMESTONE_TILES);
+
+        simpleBlockWithItem(MGCBlocks.CRUSHING_TABLE.get(),
+                new ModelFile.UncheckedModelFile(modLoc("block/crushing_table")));
     }
 
     private void blockWithItem(RegistryObject<Block> block) {

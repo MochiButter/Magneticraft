@@ -1,23 +1,27 @@
 package io.github.magneticraft.datagen.providers;
 
 import io.github.magneticraft.Magneticraft;
+import io.github.magneticraft.datagen.providers.util.CrushingTableRecipeBuilder;
 import io.github.magneticraft.datagen.providers.util.FurnaceMultiRecipeBuilder;
 import io.github.magneticraft.register.MGCBlocks;
 import io.github.magneticraft.register.MGCItems;
 import io.github.magneticraft.util.MGCResource;
+import io.github.magneticraft.util.MGCTags;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.*;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.level.ItemLike;
+import net.minecraftforge.common.Tags;
 import net.minecraftforge.common.crafting.conditions.IConditionBuilder;
 
 import java.util.function.Consumer;
 
-public class MGCRecipeProvider extends RecipeProvider implements IConditionBuilder {
-    public MGCRecipeProvider(PackOutput pOutput) {
+public class RecipeProvider extends net.minecraft.data.recipes.RecipeProvider implements IConditionBuilder {
+    public RecipeProvider(PackOutput pOutput) {
         super(pOutput);
     }
 
@@ -69,7 +73,32 @@ public class MGCRecipeProvider extends RecipeProvider implements IConditionBuild
         smeltIngot(consumer, MGCItems.CHUNKS.get(resource).get(), ingot, 2, 0.3f);
     }
 
-    @Override
+    private void hammerRecipe(Consumer<FinishedRecipe> consumer, ItemLike hammer, ItemLike material) {
+        ResourceLocation recipeLoc = ResourceLocation.fromNamespaceAndPath(
+                Magneticraft.MODID, "crafting/" + getItemName(hammer));
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, hammer)
+                .pattern("MM ")
+                .pattern("MSM")
+                .pattern(" S ")
+                .define('S', Items.STICK)
+                .define('M', material)
+                .unlockedBy(getHasName(material), has(material))
+                .save(consumer, recipeLoc);
+    }
+
+    private void crushingTable(Consumer<FinishedRecipe> consumer, Ingredient in, ItemLike out, int outCount, int minLevel, String suffix) {
+        ResourceLocation recipeLoc = ResourceLocation.fromNamespaceAndPath(
+                Magneticraft.MODID, "manual_crushing/" + getItemName(out) + "_from_" + suffix);
+        CrushingTableRecipeBuilder.crushingTable(in, out, outCount, minLevel)
+                .save(consumer, recipeLoc);
+    }
+
+    private void crushingTable(Consumer<FinishedRecipe> consumer, Ingredient in, ItemLike out, int minLevel, String suffix) {
+        crushingTable(consumer, in, out, 1, minLevel, suffix);
+    }
+
+
+        @Override
     protected void buildRecipes(Consumer<FinishedRecipe> consumer) {
         for (MGCResource resource : MGCResource.values()) {
             if (resource.hasIngot() && resource.hasOre()) {
@@ -91,8 +120,46 @@ public class MGCRecipeProvider extends RecipeProvider implements IConditionBuild
         smeltVanilla(consumer, MGCResource.COPPER, Items.COPPER_INGOT);
         smeltVanilla(consumer, MGCResource.IRON, Items.IRON_INGOT);
         smeltVanilla(consumer, MGCResource.GOLD, Items.GOLD_INGOT);
+
         packUnpack(consumer, MGCItems.NUGGETS.get(MGCResource.COPPER).get(), Items.COPPER_INGOT);
         packUnpack(consumer, MGCItems.SULFUR.get(), MGCBlocks.STORAGE_BLOCKS.get(MGCResource.PYRITE).get());
+
+        crushingTable(consumer, Ingredient.of(MGCTags.Items.ORES.get(MGCResource.LEAD)), MGCItems.ROCKY_CHUNKS.get(MGCResource.LEAD).get(), 0, "ore");
+        crushingTable(consumer, Ingredient.of(MGCTags.Items.ORES.get(MGCResource.COBALT)), MGCItems.ROCKY_CHUNKS.get(MGCResource.COBALT).get(), 1, "ore");
+        crushingTable(consumer, Ingredient.of(MGCTags.Items.ORES.get(MGCResource.TUNGSTEN)), MGCItems.ROCKY_CHUNKS.get(MGCResource.TUNGSTEN).get(), 1, "ore");
+
+        crushingTable(consumer, Ingredient.of(ItemTags.COPPER_ORES), MGCItems.ROCKY_CHUNKS.get(MGCResource.COPPER).get(), 0, "ore");
+        crushingTable(consumer, Ingredient.of(Tags.Items.RAW_MATERIALS_COPPER), MGCItems.ROCKY_CHUNKS.get(MGCResource.COPPER).get(), 0, "raw");
+        crushingTable(consumer, Ingredient.of(Tags.Items.ORES_IRON), MGCItems.ROCKY_CHUNKS.get(MGCResource.IRON).get(), 0, "ore");
+        crushingTable(consumer, Ingredient.of(Tags.Items.RAW_MATERIALS_IRON), MGCItems.ROCKY_CHUNKS.get(MGCResource.IRON).get(), 0, "raw");
+        crushingTable(consumer, Ingredient.of(Tags.Items.ORES_GOLD), MGCItems.ROCKY_CHUNKS.get(MGCResource.GOLD).get(), 1, "ore");
+        crushingTable(consumer, Ingredient.of(Tags.Items.RAW_MATERIALS_GOLD), MGCItems.ROCKY_CHUNKS.get(MGCResource.GOLD).get(), 1, "raw");
+
+        crushingTable(consumer, Ingredient.of(MGCTags.Items.ORES.get(MGCResource.PYRITE)), MGCItems.SULFUR.get(), 2, 0, "ore");
+
+        crushingTable(consumer, Ingredient.of(Items.CREEPER_HEAD), Items.GUNPOWDER, 8, 0, "head");
+        crushingTable(consumer, Ingredient.of(Items.SKELETON_SKULL), Items.BONE_MEAL, 8, 0, "head");
+        crushingTable(consumer, Ingredient.of(Items.ZOMBIE_HEAD), Items.ROTTEN_FLESH, 4, 0, "head");
+        crushingTable(consumer, Ingredient.of(Tags.Items.RODS_BLAZE), Items.BLAZE_POWDER, 5, 0, "rod");
+        crushingTable(consumer, Ingredient.of(Tags.Items.BONES), Items.BONE_MEAL, 4, 0, "bones");
+
+        crushingTable(consumer, Ingredient.of(Items.STONE), Items.COBBLESTONE, 0, "stone");
+        crushingTable(consumer, Ingredient.of(Items.POLISHED_ANDESITE), Items.ANDESITE, 0, "polished");
+        crushingTable(consumer, Ingredient.of(Items.POLISHED_DIORITE), Items.DIORITE, 0, "polished");
+        crushingTable(consumer, Ingredient.of(Items.POLISHED_GRANITE), Items.GRANITE, 0, "polished");
+        crushingTable(consumer, Ingredient.of(Items.STONE_BRICKS), Items.CRACKED_STONE_BRICKS, 0, "bricks");
+        crushingTable(consumer, Ingredient.of(Items.MOSSY_STONE_BRICKS), Items.MOSSY_COBBLESTONE, 0, "bricks");
+        crushingTable(consumer, Ingredient.of(Items.PRISMARINE_BRICKS), Items.PRISMARINE, 0, "bricks");
+        crushingTable(consumer, Ingredient.of(Items.END_STONE_BRICKS), Items.END_STONE, 0, "bricks");
+        crushingTable(consumer, Ingredient.of(MGCBlocks.LIMESTONE.get()), MGCBlocks.LIMESTONE_COBBLE.get(), 0, "limestone");
+        crushingTable(consumer, Ingredient.of(MGCBlocks.BURNT_LIMESTONE.get()), MGCBlocks.BURNT_LIMESTONE_COBBLE.get(), 0, "burnt_limestone");
+
+        crushingTable(consumer, Ingredient.of(Tags.Items.STORAGE_BLOCKS_COPPER), MGCItems.PLATES.get(MGCResource.COPPER).get(), 5, 1, "block");
+        crushingTable(consumer, Ingredient.of(Tags.Items.STORAGE_BLOCKS_IRON), MGCItems.PLATES.get(MGCResource.IRON).get(), 5, 0, "block");
+        crushingTable(consumer, Ingredient.of(Tags.Items.STORAGE_BLOCKS_GOLD), MGCItems.PLATES.get(MGCResource.GOLD).get(), 5, 1, "block");
+        crushingTable(consumer, Ingredient.of(MGCTags.Items.STORAGE_BLOCKS.get(MGCResource.LEAD)), MGCItems.PLATES.get(MGCResource.LEAD).get(), 5, 0, "block");
+        crushingTable(consumer, Ingredient.of(MGCTags.Items.STORAGE_BLOCKS.get(MGCResource.TUNGSTEN)), MGCItems.PLATES.get(MGCResource.TUNGSTEN).get(), 5, 1, "block");
+        crushingTable(consumer, Ingredient.of(MGCTags.Items.INGOTS.get(MGCResource.STEEL)), MGCItems.PLATES.get(MGCResource.STEEL).get(), 2, "ingot");
 
         ResourceLocation recipeLoc;
 
@@ -200,6 +267,23 @@ public class MGCRecipeProvider extends RecipeProvider implements IConditionBuild
                 .pattern("SSS")
                 .pattern("SSS")
                 .define('S', Items.STRING)
+                .unlockedBy(getHasName(Items.STRING), has(Items.STRING))
+                .save(consumer, recipeLoc);
+
+        hammerRecipe(consumer, MGCItems.STONE_HAMMER.get(), Items.COBBLESTONE);
+        hammerRecipe(consumer, MGCItems.IRON_HAMMER.get(), Items.IRON_INGOT);
+        hammerRecipe(consumer, MGCItems.STEEL_HAMMER.get(), MGCItems.INGOTS.get(MGCResource.STEEL).get());
+
+        recipeLoc = ResourceLocation.fromNamespaceAndPath(
+                Magneticraft.MODID, "crafting/" + getItemName(MGCBlocks.CRUSHING_TABLE.get()));
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, MGCBlocks.CRUSHING_TABLE.get())
+                .pattern("SSS")
+                .pattern("RPR")
+                .pattern("PLP")
+                .define('S', Items.SMOOTH_STONE_SLAB)
+                .define('R', Tags.Items.RODS_WOODEN)
+                .define('P', ItemTags.PLANKS)
+                .define('L', ItemTags.LOGS)
                 .unlockedBy(getHasName(Items.STRING), has(Items.STRING))
                 .save(consumer, recipeLoc);
     }

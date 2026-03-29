@@ -1,6 +1,7 @@
 package io.github.magneticraft.register;
 
 import io.github.magneticraft.Magneticraft;
+import io.github.magneticraft.block.CrushingTableBlock;
 import io.github.magneticraft.util.MGCResource;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -37,6 +38,9 @@ public class MGCBlocks {
             () -> new Block(BlockBehaviour.Properties.copy(LIMESTONE.get())));
     public static final RegistryObject<Block> INVERTED_LIMESTONE_TILES = registerBlock("inverted_limestone_tiles",
             () -> new Block(BlockBehaviour.Properties.copy(LIMESTONE.get())));
+
+    public static final RegistryObject<Block> CRUSHING_TABLE = registerBlock("crushing_table",
+            () -> new CrushingTableBlock(BlockBehaviour.Properties.copy(Blocks.STONECUTTER).noOcclusion()));
 
     public static final Map<MGCResource, RegistryObject<Block>> STORAGE_BLOCKS = new EnumMap<>(MGCResource.class);
     public static final Map<MGCResource, RegistryObject<Block>> ORES = new EnumMap<>(MGCResource.class);

@@ -46,6 +46,11 @@ public class MGCTags {
         public static final Map<MGCResource, TagKey<Item>> DUSTS = new EnumMap<>(MGCResource.class);
         public static final Map<MGCResource, TagKey<Item>> NUGGETS = new EnumMap<>(MGCResource.class);
 
+        public static final TagKey<Item> HAMMERS = commonTag("hammer");
+        public static final TagKey<Item> HAMMER_STONE = tag("hammer/stone");
+        public static final TagKey<Item> HAMMER_IRON = tag("hammer/iron");
+        public static final TagKey<Item> HAMMER_STEEL = tag("hammer/steel");
+
         static {
             for (MGCResource resource : MGCResource.values()) {
                 String name = resource.getName();

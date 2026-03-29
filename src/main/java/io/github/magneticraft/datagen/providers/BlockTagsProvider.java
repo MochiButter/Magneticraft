@@ -10,14 +10,13 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.Block;
 import net.minecraftforge.common.Tags;
-import net.minecraftforge.common.data.BlockTagsProvider;
 import net.minecraftforge.common.data.ExistingFileHelper;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.concurrent.CompletableFuture;
 
-public class MGCBlockTagsProvider extends BlockTagsProvider {
-    public MGCBlockTagsProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider, @Nullable ExistingFileHelper existingFileHelper) {
+public class BlockTagsProvider extends net.minecraftforge.common.data.BlockTagsProvider {
+    public BlockTagsProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider, @Nullable ExistingFileHelper existingFileHelper) {
         super(output, lookupProvider, Magneticraft.MODID, existingFileHelper);
     }
 
@@ -40,5 +39,7 @@ public class MGCBlockTagsProvider extends BlockTagsProvider {
         resourceWithTier(MGCResource.LEAD, BlockTags.NEEDS_STONE_TOOL);
         resourceWithTier(MGCResource.PYRITE, BlockTags.NEEDS_STONE_TOOL);
         resourceWithTier(MGCResource.TUNGSTEN, BlockTags.NEEDS_IRON_TOOL);
+
+        this.tag(BlockTags.MINEABLE_WITH_PICKAXE).add(MGCBlocks.CRUSHING_TABLE.get());
     }
 }

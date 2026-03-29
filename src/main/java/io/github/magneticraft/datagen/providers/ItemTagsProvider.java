@@ -7,7 +7,6 @@ import io.github.magneticraft.util.MGCResource;
 import io.github.magneticraft.util.MGCTags;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
-import net.minecraft.data.tags.ItemTagsProvider;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraftforge.common.Tags;
@@ -16,8 +15,8 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.concurrent.CompletableFuture;
 
-public class MGCItemTagsProvider extends ItemTagsProvider {
-    public MGCItemTagsProvider(PackOutput p_275343_, CompletableFuture<HolderLookup.Provider> p_275729_, CompletableFuture<TagLookup<Block>> p_275322_, @Nullable ExistingFileHelper existingFileHelper) {
+public class ItemTagsProvider extends net.minecraft.data.tags.ItemTagsProvider {
+    public ItemTagsProvider(PackOutput p_275343_, CompletableFuture<HolderLookup.Provider> p_275729_, CompletableFuture<TagLookup<Block>> p_275322_, @Nullable ExistingFileHelper existingFileHelper) {
         super(p_275343_, p_275729_, p_275322_, Magneticraft.MODID, existingFileHelper);
     }
 
@@ -55,5 +54,11 @@ public class MGCItemTagsProvider extends ItemTagsProvider {
 
         this.tag(MGCTags.Items.SULFUR).add(MGCItems.SULFUR.get());
         this.tag(Tags.Items.GEMS).add(MGCItems.SULFUR.get());
+
+        this.tag(MGCTags.Items.HAMMERS).add(
+                MGCItems.STONE_HAMMER.get(), MGCItems.IRON_HAMMER.get(), MGCItems.STEEL_HAMMER.get());
+        this.tag(MGCTags.Items.HAMMER_STONE).add(MGCItems.STONE_HAMMER.get());
+        this.tag(MGCTags.Items.HAMMER_IRON).add(MGCItems.IRON_HAMMER.get());
+        this.tag(MGCTags.Items.HAMMER_STEEL).add(MGCItems.STEEL_HAMMER.get());
     }
 }

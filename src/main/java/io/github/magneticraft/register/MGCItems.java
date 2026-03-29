@@ -1,8 +1,12 @@
 package io.github.magneticraft.register;
 
 import io.github.magneticraft.Magneticraft;
+import io.github.magneticraft.item.HammerItem;
 import io.github.magneticraft.util.MGCResource;
+import io.github.magneticraft.util.MGCTags;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraftforge.common.Tags;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -22,6 +26,16 @@ public class MGCItems {
     public static final RegistryObject<Item> FINE_COPPER_WIRE = simpleItem("fine_copper_wire");
     public static final RegistryObject<Item> MOTOR = simpleItem("motor");
     public static final RegistryObject<Item> ALTERNATOR = simpleItem("alternator");
+
+    public static final RegistryObject<Item> STONE_HAMMER = ITEMS.register("stone_hammer",
+            () -> new HammerItem(Ingredient.of(Tags.Items.STONE),
+                    new Item.Properties().defaultDurability(130)));
+    public static final RegistryObject<Item> IRON_HAMMER = ITEMS.register("iron_hammer",
+            () -> new HammerItem(Ingredient.of(Tags.Items.INGOTS_IRON),
+                    new Item.Properties().defaultDurability(250)));
+    public static final RegistryObject<Item> STEEL_HAMMER = ITEMS.register("steel_hammer",
+            () -> new HammerItem(Ingredient.of(MGCTags.Items.INGOTS.get(MGCResource.STEEL)),
+                    new Item.Properties().defaultDurability(750)));
 
     public static final Map<MGCResource, RegistryObject<Item>> INGOTS = new EnumMap<>(MGCResource.class);
     public static final Map<MGCResource, RegistryObject<Item>> PLATES = new EnumMap<>(MGCResource.class);

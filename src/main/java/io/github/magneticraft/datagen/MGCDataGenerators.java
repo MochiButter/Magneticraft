@@ -22,15 +22,15 @@ public class MGCDataGenerators {
         ExistingFileHelper existingFileHelper = event.getExistingFileHelper();
         CompletableFuture<HolderLookup.Provider> lookupProvider = event.getLookupProvider();
 
-        generator.addProvider(event.includeServer(), new MGCRecipeProvider(packOutput));
-        generator.addProvider(event.includeServer(), MGCLootTableProvider.create(packOutput));
+        generator.addProvider(event.includeServer(), new RecipeProvider(packOutput));
+        generator.addProvider(event.includeServer(), LootTableProvider.create(packOutput));
 
-        generator.addProvider(event.includeClient(), new MGCBlockStateProvider(packOutput, existingFileHelper));
-        generator.addProvider(event.includeClient(), new MGCItemModelProvider(packOutput, existingFileHelper));
+        generator.addProvider(event.includeClient(), new BlockStateProvider(packOutput, existingFileHelper));
+        generator.addProvider(event.includeClient(), new ItemModelProvider(packOutput, existingFileHelper));
 
-        MGCBlockTagsProvider blockTags = generator.addProvider(event.includeServer(),
-                new MGCBlockTagsProvider(packOutput, lookupProvider, existingFileHelper));
-        generator.addProvider(event.includeServer(), new MGCItemTagsProvider(packOutput, lookupProvider,
+        BlockTagsProvider blockTags = generator.addProvider(event.includeServer(),
+                new BlockTagsProvider(packOutput, lookupProvider, existingFileHelper));
+        generator.addProvider(event.includeServer(), new ItemTagsProvider(packOutput, lookupProvider,
                 blockTags.contentsGetter(), existingFileHelper));
 
     }

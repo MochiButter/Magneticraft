@@ -48,6 +48,10 @@ public class MGCCreativeTabs {
         iterResourceItems(out, MGCItems.DUSTS);
         iterResourceItems(out, MGCItems.ROCKY_CHUNKS);
 
+        out.accept(MGCItems.STONE_HAMMER.get());
+        out.accept(MGCItems.IRON_HAMMER.get());
+        out.accept(MGCItems.STEEL_HAMMER.get());
+
         out.accept(MGCItems.SULFUR.get());
         out.accept(MGCItems.ALTERNATOR.get());
         out.accept(MGCItems.MOTOR.get());
@@ -64,6 +68,8 @@ public class MGCCreativeTabs {
         out.accept(MGCBlocks.BURNT_LIMESTONE_COBBLE.get());
         out.accept(MGCBlocks.LIMESTONE_TILES.get());
         out.accept(MGCBlocks.INVERTED_LIMESTONE_TILES.get());
+
+        out.accept(MGCBlocks.CRUSHING_TABLE.get());
 
         iterResourceBlocks(out, MGCBlocks.STORAGE_BLOCKS);
         iterResourceBlocks(out, MGCBlocks.ORES);

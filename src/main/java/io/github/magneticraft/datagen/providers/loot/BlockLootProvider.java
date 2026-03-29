@@ -9,8 +9,8 @@ import net.minecraftforge.registries.RegistryObject;
 
 import java.util.Set;
 
-public class MGCBlockLootProvider extends BlockLootSubProvider {
-    public MGCBlockLootProvider() {
+public class BlockLootProvider extends BlockLootSubProvider {
+    public BlockLootProvider() {
         super(Set.of(), FeatureFlags.REGISTRY.allFlags());
     }
 
@@ -30,6 +30,7 @@ public class MGCBlockLootProvider extends BlockLootSubProvider {
         this.dropSelf(MGCBlocks.BURNT_LIMESTONE_BRICKS.get());
         this.dropSelf(MGCBlocks.LIMESTONE_TILES.get());
         this.dropSelf(MGCBlocks.INVERTED_LIMESTONE_TILES.get());
+        this.dropSelf(MGCBlocks.CRUSHING_TABLE.get());
     }
 
     @Override
