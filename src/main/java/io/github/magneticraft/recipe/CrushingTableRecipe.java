@@ -1,6 +1,5 @@
 package io.github.magneticraft.recipe;
 
-import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import io.github.magneticraft.Magneticraft;
 import net.minecraft.core.NonNullList;
@@ -15,15 +14,15 @@ import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 
 public class CrushingTableRecipe implements Recipe<SimpleContainer> {
-    private final NonNullList<Ingredient> inputItems;
+    private final Ingredient inputItem;
     private final ItemStack output;
     private final int minLevel;
     private final ResourceLocation id;
 
     public static final String TYPE_STRING = "crushing_table";
 
-    public CrushingTableRecipe(NonNullList<Ingredient> inputItems, int minLevel, ItemStack output, ResourceLocation id) {
-        this.inputItems = inputItems;
+    public CrushingTableRecipe(Ingredient inputItems, int minLevel, ItemStack output, ResourceLocation id) {
+        this.inputItem = inputItems;
         this.minLevel = minLevel;
         this.output = output;
         this.id = id;
@@ -34,7 +33,7 @@ public class CrushingTableRecipe implements Recipe<SimpleContainer> {
         if (pLevel.isClientSide()) {
             return false;
         }
-        return inputItems.get(0).test(pContainer.getItem(0));
+        return inputItem.test(pContainer.getItem(0));
     }
 
     @Override
@@ -47,10 +46,11 @@ public class CrushingTableRecipe implements Recipe<SimpleContainer> {
         return true;
     }
 
-
     @Override
     public NonNullList<Ingredient> getIngredients() {
-        return inputItems;
+        NonNullList<Ingredient> ingredients = NonNullList.create();
+        ingredients.add(this.inputItem);
+        return ingredients;
     }
 
     @Override
@@ -90,32 +90,22 @@ public class CrushingTableRecipe implements Recipe<SimpleContainer> {
         @Override
         public CrushingTableRecipe fromJson(ResourceLocation pRecipeId, JsonObject pSerializedRecipe) {
             ItemStack result = ShapedRecipe.itemStackFromJson(GsonHelper.getAsJsonObject(pSerializedRecipe, "result"));
-            JsonArray ingredients = GsonHelper.getAsJsonArray(pSerializedRecipe, "ingredients");
-            NonNullList<Ingredient> inputs = NonNullList.withSize(1, Ingredient.EMPTY);
-            for (int i = 0; i < inputs.size(); i ++) {
-                inputs.set(i, Ingredient.fromJson(ingredients.get(i)));
-            }
+            Ingredient input = Ingredient.fromJson(GsonHelper.getAsJsonObject(pSerializedRecipe, "ingredient"), false);
             int minLevel = GsonHelper.getAsInt(pSerializedRecipe, "minimum_level");
-            return new CrushingTableRecipe(inputs, minLevel, result, pRecipeId);
+            return new CrushingTableRecipe(input, minLevel, result, pRecipeId);
         }
 
         @Override
         public @Nullable CrushingTableRecipe fromNetwork(ResourceLocation pRecipeId, FriendlyByteBuf pBuffer) {
-            NonNullList<Ingredient> inputs = NonNullList.withSize(pBuffer.readInt(), Ingredient.EMPTY);
-            for (int i = 0; i < inputs.size(); i ++) {
-                inputs.set(i, Ingredient.fromNetwork(pBuffer));
-            }
+            Ingredient input = Ingredient.fromNetwork(pBuffer);
             int minLevel = pBuffer.readInt();
             ItemStack result = pBuffer.readItem();
-            return new CrushingTableRecipe(inputs, minLevel, result, pRecipeId);
+            return new CrushingTableRecipe(input, minLevel, result, pRecipeId);
         }
 
         @Override
         public void toNetwork(FriendlyByteBuf pBuffer, CrushingTableRecipe pRecipe) {
-            pBuffer.writeInt(pRecipe.inputItems.size());
-            for (Ingredient ingredient : pRecipe.getIngredients()) {
-                ingredient.toNetwork(pBuffer);
-            }
+            pRecipe.inputItem.toNetwork(pBuffer);
             pBuffer.writeInt(pRecipe.minLevel);
             pBuffer.writeItemStack(pRecipe.getResultItem(null), false);
 

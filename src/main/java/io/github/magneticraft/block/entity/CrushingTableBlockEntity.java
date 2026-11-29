@@ -8,7 +8,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
@@ -29,10 +28,12 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Optional;
 
 public class CrushingTableBlockEntity extends BlockEntity {
-    private static final String INV_TAG = "inventory";
-    private static final String PROGRESS_TAG = "progress";
+    private static final String INVENTORY_KEY = "inventory";
+    private static final String PROGRESS_KEY = "progress";
 
     private int progress;
+    private static final int SLOT_ACTIVE = 0;
+    private static final int SLOT_LAST_CRAFTED = 1;
     private final ItemStackHandler inventory = new ItemStackHandler(2) {
         @Override
         protected void onContentsChanged(int slot) {
@@ -60,12 +61,12 @@ public class CrushingTableBlockEntity extends BlockEntity {
     }
 
     private boolean containsValidRecipe() {
-        return this.getStackRecipe(inventory.getStackInSlot(0)).isPresent();
+        return this.getStackRecipe(inventory.getStackInSlot(SLOT_ACTIVE)).isPresent();
     }
 
     private ItemStack doesPlayerHaveLastCrafted(Player player) {
         Inventory pInv = player.getInventory();
-        ItemStack lastCrafted = this.inventory.getStackInSlot(1);
+        ItemStack lastCrafted = this.inventory.getStackInSlot(SLOT_LAST_CRAFTED);
         int slot = Inventory.SLOT_OFFHAND;
         ItemStack offhand = pInv.getItem(slot);
         if (!ItemStack.isSameItemSameTags(offhand, lastCrafted)) {
@@ -101,7 +102,7 @@ public class CrushingTableBlockEntity extends BlockEntity {
     private void spawnParticles() {
         BlockPos pos = getBlockPos();
         RandomSource random = this.level.getRandom();
-        ItemStack currentStack = inventory.getStackInSlot(0);
+        ItemStack currentStack = inventory.getStackInSlot(SLOT_ACTIVE);
         ItemParticleOption particle = new ItemParticleOption(ParticleTypes.ITEM, currentStack);
         ((ServerLevel) this.level).sendParticles(
                 particle,
@@ -114,16 +115,16 @@ public class CrushingTableBlockEntity extends BlockEntity {
     }
 
     public void craftItem(ItemStack stack) {
-        ItemStack currentStack = inventory.getStackInSlot(0);
+        ItemStack currentStack = inventory.getStackInSlot(SLOT_ACTIVE);
         Optional<CrushingTableRecipe> recipe = getStackRecipe(currentStack);
 
         if (recipe.isPresent() && hammerCanCrush(stack, recipe.get().getMinLevel())){
             progress += getHammerDamage(stack);
             spawnParticles();
             if (progress >= 40) {
-                inventory.setStackInSlot(1, currentStack);
+                inventory.setStackInSlot(SLOT_LAST_CRAFTED, currentStack);
                 ItemStack result = recipe.get().getResultItem(null);
-                inventory.setStackInSlot(0,result);
+                inventory.setStackInSlot(SLOT_ACTIVE, result);
                 this.level.playSound(null, getBlockPos(), MGCSounds.CRUSHING_FINAL.get(), SoundSource.BLOCKS, 1.0f, 1.0f);
             } else {
                 // the change in inventory will call setChanged(), so it's only needed in the else
@@ -135,87 +136,66 @@ public class CrushingTableBlockEntity extends BlockEntity {
 
     public void onUse(Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
-        if (inventory.getStackInSlot(0).isEmpty()) {
+        if (inventory.getStackInSlot(SLOT_ACTIVE).isEmpty()) {
             if (stack.is(MGCTags.Items.HAMMERS)) {
                 stack = doesPlayerHaveLastCrafted(player);
             }
             if (stackHasValidRecipe(stack)) {
                 progress = 0;
                 ItemStack insert = stack.split(1);
-                inventory.insertItem(0, insert, false);
+                inventory.insertItem(SLOT_ACTIVE, insert, false);
             }
         } else {
             if (stack.is(MGCTags.Items.HAMMERS) && containsValidRecipe()) {
                 craftItem(stack);
                 stack.hurtAndBreak(1, player, (entity) -> entity.broadcastBreakEvent(hand));
             } else {
-                ItemStack content = inventory.getStackInSlot(0);
+                ItemStack content = inventory.getStackInSlot(SLOT_ACTIVE);
                 if (canPlayerTakeItem(player, content)) {
                     player.addItem(content);
-                    inventory.setStackInSlot(0, ItemStack.EMPTY);
+                    inventory.setStackInSlot(SLOT_ACTIVE, ItemStack.EMPTY);
                 }
             }
         }
     }
 
     public ItemStack peekContents() {
-        return this.inventory.getStackInSlot(0);
+        return this.inventory.getStackInSlot(SLOT_ACTIVE);
     }
 
     public void dropContents() {
         SimpleContainer container = new SimpleContainer(1);
-        container.setItem(0, inventory.getStackInSlot(0));
+        container.setItem(0, inventory.getStackInSlot(SLOT_ACTIVE));
         Containers.dropContents(this.level, this.worldPosition, container);
     }
 
-    private void saveClientData(CompoundTag tag) {
-        tag.put(INV_TAG, inventory.serializeNBT());
-        tag.putInt(PROGRESS_TAG, progress);
-    }
-
-    private void loadClientData(CompoundTag tag) {
-        if (tag.contains(INV_TAG)) {
-            inventory.deserializeNBT(tag.getCompound(INV_TAG));
+    @Override
+    public void load(CompoundTag pTag) {
+        super.load(pTag);
+        if (pTag.contains(PROGRESS_KEY)) {
+            progress = pTag.getInt(PROGRESS_KEY);
         }
-        if (tag.contains(PROGRESS_TAG)) {
-            progress = tag.getInt(PROGRESS_TAG);
+        if (pTag.contains(INVENTORY_KEY)) {
+            inventory.deserializeNBT(pTag.getCompound(INVENTORY_KEY));
         }
     }
 
     @Override
     protected void saveAdditional(CompoundTag pTag) {
         super.saveAdditional(pTag);
-        saveClientData(pTag);
-    }
-
-    @Override
-    public void load(CompoundTag pTag) {
-        super.load(pTag);
-        loadClientData(pTag);
+        pTag.put(INVENTORY_KEY, inventory.serializeNBT());
+        pTag.putInt(PROGRESS_KEY, progress);
     }
 
     @Override
     public CompoundTag getUpdateTag() {
         CompoundTag tag = super.getUpdateTag();
-        saveClientData(tag);
+        saveAdditional(tag);
         return tag;
-    }
-
-    @Override
-    public void handleUpdateTag(CompoundTag tag) {
-        if (tag != null) {
-            loadClientData(tag);
-        }
     }
 
     @Override
     public @Nullable Packet<ClientGamePacketListener> getUpdatePacket() {
         return ClientboundBlockEntityDataPacket.create(this);
-    }
-
-    @Override
-    public void onDataPacket(Connection net, ClientboundBlockEntityDataPacket pkt) {
-        CompoundTag tag = pkt.getTag();
-        handleUpdateTag(tag);
     }
 }

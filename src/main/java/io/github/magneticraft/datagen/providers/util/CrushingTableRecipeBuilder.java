@@ -1,6 +1,5 @@
 package io.github.magneticraft.datagen.providers.util;
 
-import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import io.github.magneticraft.register.MGCRecipes;
 import net.minecraft.advancements.Advancement;
@@ -81,9 +80,7 @@ public class CrushingTableRecipeBuilder implements RecipeBuilder {
 
         @Override
         public void serializeRecipeData(JsonObject pJson) {
-            JsonArray jsonArray = new JsonArray();
-            jsonArray.add(this.ingredient.toJson());
-            pJson.add("ingredients", jsonArray);
+            pJson.add("ingredient", this.ingredient.toJson());
             pJson.addProperty("minimum_level", this.level);
             JsonObject jsonObject = new JsonObject();
             jsonObject.addProperty("item", ForgeRegistries.ITEMS.getKey(this.result).toString());
