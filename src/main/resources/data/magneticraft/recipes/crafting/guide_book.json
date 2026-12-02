@@ -1,0 +1,12 @@
+{
+  "type": "patchouli:shapeless_book_recipe",
+  "ingredients": [
+    {
+      "item": "magneticraft:magnet"
+    },
+    {
+      "item": "minecraft:book"
+    }
+  ],
+  "book": "magneticraft:guide_book"
+}

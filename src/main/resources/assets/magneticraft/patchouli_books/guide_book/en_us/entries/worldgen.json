@@ -1,0 +1,11 @@
+{
+  "name": "World Generation",
+  "icon": "magneticraft:ore_lead",
+  "category": "magneticraft:getting_started",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Magneticraft adds four new ores: Galena (Lead), Wolframite (Tungsten), Cobaltite (Cobalt), and Pyrite (Sulfur)."
+    }
+  ]
+}

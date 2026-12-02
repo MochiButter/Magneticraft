@@ -1,0 +1,41 @@
+{
+  "name": "Crushing Table",
+  "icon": "magneticraft:crushing_table",
+  "category": "magneticraft:getting_started",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": {"item": "magneticraft:crushing_table"},
+      "text": "The crushing table is used to crush ores and craft metal plates. Press $(k:use) with an ingredient in hand to place it on the table. Press $(k:use) with a hammer to process the ingredient. Finally, press $(k:use) with space in your inventory to extract the result."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "magneticraft:crafting/crushing_table",
+      "text": "Note that the crushing table cannot be automated with hoppers or pipes."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "magneticraft:crafting/stone_hammer",
+      "recipe2": "magneticraft:crafting/iron_hammer"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "magneticraft:crafting/steel_hammer",
+      "text": "Ores placed in the table will require a hammer above or equal to the mining level of the ore to be crushed. Additionally, a higher tier hammer will reduce the amount of hits needed to process an ingredient."
+    },
+    {
+      "type": "patchouli:spotlight",
+      "title": "Rocky Chunks",
+      "item": "magneticraft:rocky_chunk_aluminium,magneticraft:rocky_chunk_cobalt,magneticraft:rocky_chunk_copper,magneticraft:rocky_chunk_gold,magneticraft:rocky_chunk_iron,magneticraft:rocky_chunk_lead,magneticraft:rocky_chunk_mithril,magneticraft:rocky_chunk_nickel,magneticraft:rocky_chunk_osmium,magneticraft:rocky_chunk_silver,magneticraft:rocky_chunk_tin,magneticraft:rocky_chunk_tungsten,magneticraft:rocky_chunk_zinc",
+      "text": "Ores can be crushed into rocky chunks, which must be washed in the sluice or sieve before smelting.",
+      "link_recipe": true
+    },
+    {
+      "type": "patchouli:spotlight",
+      "title": "Metal Plates",
+      "item": "magneticraft:plate_cobalt,magneticraft:plate_copper,magneticraft:plate_gold,magneticraft:plate_iron,magneticraft:plate_lead,magneticraft:plate_steel,magneticraft:plate_tungsten",
+      "text": "Plates can be made from metal blocks in the crushing table or ingots in the hydraulic  press.",
+      "link_recipe": true
+    }
+  ]
+}

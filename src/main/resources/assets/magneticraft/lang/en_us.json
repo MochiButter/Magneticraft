@@ -133,5 +133,8 @@
   "jei.magneticraft.crushinglevel.stone": "Mining Level: Stone",
   "jei.magneticraft.crushinglevel.iron": "Mining Level: Iron",
   "jei.magneticraft.crushinglevel.steel": "Mining Level: Steel",
-  "jei.magneticraft.crushinglevel.any": "Mining Level: Any"
+  "jei.magneticraft.crushinglevel.any": "Mining Level: Any",
+
+  "patchouli.magneticraft.name": "Magneticraft Manual",
+  "patchouli.magneticraft.landing_text": "An industrial tech mod with a more realistic approach to machines and factories"
 }

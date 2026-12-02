@@ -4,6 +4,7 @@ import io.github.magneticraft.Magneticraft;
 import io.github.magneticraft.register.MGCItems;
 import io.github.magneticraft.util.MGCResource;
 import net.minecraft.data.PackOutput;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.common.data.ExistingFileHelper;
 
 public class ItemModelProvider extends net.minecraftforge.client.model.generators.ItemModelProvider {
@@ -44,5 +45,7 @@ public class ItemModelProvider extends net.minecraftforge.client.model.generator
         basicItem(MGCItems.STONE_HAMMER.get());
         basicItem(MGCItems.IRON_HAMMER.get());
         basicItem(MGCItems.STEEL_HAMMER.get());
+
+        basicItem(ResourceLocation.fromNamespaceAndPath(Magneticraft.MODID, "guide_book"));
     }
 }
