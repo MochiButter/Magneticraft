@@ -2,6 +2,9 @@ package io.github.magneticraft.register;
 
 import io.github.magneticraft.Magneticraft;
 import io.github.magneticraft.block.CrushingTableBlock;
+//import io.github.magneticraft.block.SluiceBlock;
+import io.github.magneticraft.block.SluiceBoxBlock;
+import io.github.magneticraft.item.SluiceBoxItem;
 import io.github.magneticraft.util.MGCResource;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -42,6 +45,9 @@ public class MGCBlocks {
     public static final RegistryObject<Block> CRUSHING_TABLE = registerBlock("crushing_table",
             () -> new CrushingTableBlock(BlockBehaviour.Properties.copy(Blocks.STONECUTTER).noOcclusion()));
 
+    public static final RegistryObject<Block> SLUICE_BOX = BLOCKS.register("sluice_box",
+        () -> new SluiceBoxBlock(BlockBehaviour.Properties.copy(Blocks.OAK_PLANKS).noOcclusion()));
+
     public static final Map<MGCResource, RegistryObject<Block>> STORAGE_BLOCKS = new EnumMap<>(MGCResource.class);
     public static final Map<MGCResource, RegistryObject<Block>> ORES = new EnumMap<>(MGCResource.class);
 
@@ -62,6 +68,9 @@ public class MGCBlocks {
                         () -> new Block(BlockBehaviour.Properties.copy(Blocks.IRON_ORE))));
             }
         }
+
+        // the sluice box requires a custom item class for setting the BlockEntityWithoutLevelRenderer
+        MGCItems.ITEMS.register("sluice_box", () -> new SluiceBoxItem(SLUICE_BOX.get(), new Item.Properties()));
     }
 
     public static void register(IEventBus eventBus) {

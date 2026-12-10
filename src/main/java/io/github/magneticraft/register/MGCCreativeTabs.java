@@ -70,6 +70,7 @@ public class MGCCreativeTabs {
         out.accept(MGCBlocks.INVERTED_LIMESTONE_TILES.get());
 
         out.accept(MGCBlocks.CRUSHING_TABLE.get());
+        out.accept(MGCBlocks.SLUICE_BOX.get());
 
         iterResourceBlocks(out, MGCBlocks.STORAGE_BLOCKS);
         iterResourceBlocks(out, MGCBlocks.ORES);

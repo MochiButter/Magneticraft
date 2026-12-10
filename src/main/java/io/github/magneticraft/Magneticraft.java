@@ -18,7 +18,7 @@ import org.slf4j.Logger;
 public class Magneticraft
 {
     public static final String MODID = "magneticraft";
-    private static final Logger LOGGER = LogUtils.getLogger();
+    public static final Logger LOGGER = LogUtils.getLogger();
 
     public Magneticraft(FMLJavaModLoadingContext context) {
         IEventBus modEventBus = context.getModEventBus();
