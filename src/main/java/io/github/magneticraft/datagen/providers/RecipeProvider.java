@@ -3,6 +3,7 @@ package io.github.magneticraft.datagen.providers;
 import io.github.magneticraft.Magneticraft;
 import io.github.magneticraft.datagen.providers.util.CrushingTableRecipeBuilder;
 import io.github.magneticraft.datagen.providers.util.FurnaceMultiRecipeBuilder;
+import io.github.magneticraft.datagen.providers.util.SluiceBoxRecipeBuilder;
 import io.github.magneticraft.register.MGCBlocks;
 import io.github.magneticraft.register.MGCItems;
 import io.github.magneticraft.util.MGCResource;
@@ -97,8 +98,19 @@ public class RecipeProvider extends net.minecraft.data.recipes.RecipeProvider im
         crushingTable(consumer, in, out, 1, minLevel, suffix);
     }
 
+    private void sluiceChunk(Consumer<FinishedRecipe> consumer, MGCResource input, MGCResource...dusts) {
+        ResourceLocation recipeLoc = ResourceLocation.fromNamespaceAndPath(
+                Magneticraft.MODID, "manual_sluicing/" + getItemName(MGCItems.CHUNKS.get(input).get()));
+        SluiceBoxRecipeBuilder builder =  SluiceBoxRecipeBuilder.sluiceBox(
+                Ingredient.of(MGCItems.ROCKY_CHUNKS.get(input).get()), MGCItems.CHUNKS.get(input).get());
+        for (MGCResource resource : dusts) {
+            builder = builder.addOptional(MGCItems.DUSTS.get(resource).get(), 0.15F);
+        }
+        builder = builder.addOptional(Items.COBBLESTONE, 0.15F);
+        builder.save(consumer, recipeLoc);
+    }
 
-        @Override
+    @Override
     protected void buildRecipes(Consumer<FinishedRecipe> consumer) {
         for (MGCResource resource : MGCResource.values()) {
             if (resource.hasIngot() && resource.hasOre()) {
@@ -286,5 +298,48 @@ public class RecipeProvider extends net.minecraft.data.recipes.RecipeProvider im
                 .define('L', ItemTags.LOGS)
                 .unlockedBy(getHasName(Items.STRING), has(Items.STRING))
                 .save(consumer, recipeLoc);
+
+        recipeLoc = ResourceLocation.fromNamespaceAndPath(
+                Magneticraft.MODID, "crafting/" + getItemName(MGCBlocks.SLUICE_BOX.get()));
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, MGCBlocks.SLUICE_BOX.get())
+                .pattern("PR ")
+                .pattern("MPR")
+                .pattern("SSS")
+                .define('S', Items.SMOOTH_STONE_SLAB)
+                .define('R', Tags.Items.RODS_WOODEN)
+                .define('P', ItemTags.PLANKS)
+                .define('M', MGCItems.IRON_MESH.get())
+                .unlockedBy(getHasName(MGCItems.IRON_MESH.get()), has(MGCItems.IRON_MESH.get()))
+                .save(consumer, recipeLoc);
+
+        recipeLoc = ResourceLocation.fromNamespaceAndPath(
+                Magneticraft.MODID, "manual_sluicing/" + getItemName(Items.FLINT));
+        SluiceBoxRecipeBuilder.sluiceBox(Ingredient.of(Items.GRAVEL), Items.FLINT)
+                .addOptional(Items.FLINT, 0.15F)
+                .save(consumer, recipeLoc);
+
+        recipeLoc = ResourceLocation.fromNamespaceAndPath(
+                Magneticraft.MODID, "manual_sluicing/" + getItemName(Items.GOLD_NUGGET));
+        SluiceBoxRecipeBuilder builder = SluiceBoxRecipeBuilder.sluiceBox(Ingredient.of(ItemTags.SAND), Items.GOLD_NUGGET);
+        for (int i = 0; i < 9; i ++) {
+            builder.addOptional(Items.GOLD_NUGGET, 1.0F / ( (1 << i) * 100 ) );
+        }
+        builder.save(consumer, recipeLoc);
+
+        sluiceChunk(consumer, MGCResource.IRON, MGCResource.NICKEL, MGCResource.ALUMINIUM);
+        sluiceChunk(consumer, MGCResource.GOLD, MGCResource.COPPER, MGCResource.SILVER);
+        sluiceChunk(consumer, MGCResource.COPPER, MGCResource.GOLD, MGCResource.IRON);
+        sluiceChunk(consumer, MGCResource.LEAD, MGCResource.SILVER);
+        sluiceChunk(consumer, MGCResource.COBALT, MGCResource.MITHRIL, MGCResource.OSMIUM);
+        sluiceChunk(consumer, MGCResource.TUNGSTEN, MGCResource.IRON);
+        sluiceChunk(consumer, MGCResource.ALUMINIUM, MGCResource.NICKEL, MGCResource.IRON);
+        sluiceChunk(consumer, MGCResource.MITHRIL, MGCResource.OSMIUM, MGCResource.ZINC);
+        sluiceChunk(consumer, MGCResource.NICKEL, MGCResource.IRON, MGCResource.TIN);
+        sluiceChunk(consumer, MGCResource.OSMIUM, MGCResource.NICKEL, MGCResource.MITHRIL);
+        sluiceChunk(consumer, MGCResource.SILVER, MGCResource.LEAD);
+        sluiceChunk(consumer, MGCResource.TIN, MGCResource.IRON, MGCResource.ALUMINIUM);
+        sluiceChunk(consumer, MGCResource.ZINC, MGCResource.NICKEL, MGCResource.TIN);
+
+
     }
 }

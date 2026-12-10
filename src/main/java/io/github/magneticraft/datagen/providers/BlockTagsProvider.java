@@ -41,5 +41,6 @@ public class BlockTagsProvider extends net.minecraftforge.common.data.BlockTagsP
         resourceWithTier(MGCResource.TUNGSTEN, BlockTags.NEEDS_IRON_TOOL);
 
         this.tag(BlockTags.MINEABLE_WITH_PICKAXE).add(MGCBlocks.CRUSHING_TABLE.get());
+        this.tag(BlockTags.MINEABLE_WITH_PICKAXE).add(MGCBlocks.SLUICE_BOX.get());
     }
 }

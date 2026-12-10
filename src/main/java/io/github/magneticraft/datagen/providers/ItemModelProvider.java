@@ -1,10 +1,14 @@
 package io.github.magneticraft.datagen.providers;
 
 import io.github.magneticraft.Magneticraft;
+import io.github.magneticraft.register.MGCBlocks;
 import io.github.magneticraft.register.MGCItems;
 import io.github.magneticraft.util.MGCResource;
 import net.minecraft.data.PackOutput;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraftforge.client.model.generators.ModelFile;
 import net.minecraftforge.common.data.ExistingFileHelper;
+import net.minecraftforge.registries.ForgeRegistries;
 
 public class ItemModelProvider extends net.minecraftforge.client.model.generators.ItemModelProvider {
     public ItemModelProvider(PackOutput output, ExistingFileHelper existingFileHelper) {
