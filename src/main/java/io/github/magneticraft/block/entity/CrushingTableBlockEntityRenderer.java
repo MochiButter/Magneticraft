@@ -33,8 +33,8 @@ public class CrushingTableBlockEntityRenderer implements BlockEntityRenderer<Cru
         } else {
             pPoseStack.translate(0.5f, 0.875f, 0.5f);
             pPoseStack.scale(0.55f, 0.55f, 0.55f);
+            pPoseStack.mulPose(Axis.XP.rotationDegrees(90));
         }
-        pPoseStack.mulPose(Axis.XP.rotationDegrees(270));
 
         itemRenderer.renderStatic(itemStack, ItemDisplayContext.FIXED, getLightLevel(pBlockEntity.getLevel(), pBlockEntity.getBlockPos()),
                 OverlayTexture.NO_OVERLAY, pPoseStack, pBuffer, pBlockEntity.getLevel(), 1);

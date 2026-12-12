@@ -15,6 +15,7 @@ import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.category.IRecipeCategory;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.core.NonNullList;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.Style;
@@ -22,8 +23,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import org.apache.commons.lang3.tuple.ImmutablePair;
 import org.jetbrains.annotations.Nullable;
-
-import java.util.List;
 
 public class SluiceBoxCategory implements IRecipeCategory<SluiceBoxRecipe> {
     public static final ResourceLocation UID = ResourceLocation.fromNamespaceAndPath(Magneticraft.MODID, "sluice_box");
@@ -85,13 +84,11 @@ public class SluiceBoxCategory implements IRecipeCategory<SluiceBoxRecipe> {
         builder.addSlot(RecipeIngredientRole.INPUT, IMAGE_OFF_X + 17, IMAGE_OFF_Y + 8)
                 .addIngredients(recipe.getIngredients().get(0));
 
-        List<ImmutablePair<ItemStack, Float>> optionalResults = recipe.getOptionalResults();
-        int outputCount = optionalResults.size() + 1;
+        NonNullList<ImmutablePair<ItemStack, Float>> optionalResults = recipe.getResults();
+        int outputCount = optionalResults.size();
         int resultsWidth = (outputCount * 18 + (outputCount - 1) * 1) / 2;
         int x = WIDTH / 2 - resultsWidth;
         int y = 50;
-        builder.addSlot(RecipeIngredientRole.OUTPUT, x, y).addItemStack(recipe.getResultItem(null)).addRichTooltipCallback(tooltipCallback(1.0F));
-        x += 18 + 1;
 
         for (ImmutablePair<ItemStack, Float> optional : optionalResults) {
             builder.addSlot(RecipeIngredientRole.OUTPUT, x, y).addItemStack(optional.left).addRichTooltipCallback(tooltipCallback(optional.right));

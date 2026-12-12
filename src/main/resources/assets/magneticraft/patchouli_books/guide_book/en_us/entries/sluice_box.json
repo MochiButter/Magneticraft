@@ -1,0 +1,24 @@
+{
+  "name": "Sluice Box",
+  "icon": "magneticraft:sluice_box",
+  "category": "magneticraft:getting_started",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": {"item": "magneticraft:sluice_box"},
+      "text": "The sluice box is used to sift rocky chunks into clean chunks to be smelted. Insert up to 10 identical items by pressing $(k:use) with the items in hand. Use 1000mb of water by pressing $(k:use) to start washing the items."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "magneticraft:crafting/sluice_box",
+      "text": "Note that the sluice box cannot be automated with hoppers or pipes."
+    },
+    {
+      "type": "patchouli:image",
+      "images": ["magneticraft:textures/gui/patchouli/sluice_chain.png"],
+      "border": true,
+      "title": "Chaining",
+      "text": "Sluices can be chained by arranging multiple sluices on a slope."
+    }
+  ]
+}

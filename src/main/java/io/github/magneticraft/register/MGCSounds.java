@@ -14,6 +14,8 @@ public class MGCSounds {
 
     public static final RegistryObject<SoundEvent> CRUSHING_FINAL = registerSoundEvents("crushing_final");
     public static final RegistryObject<SoundEvent> CRUSHING_HIT = registerSoundEvents("crushing_hit");
+    public static final RegistryObject<SoundEvent> WATER_FLOW = registerSoundEvents("water_flow");
+    public static final RegistryObject<SoundEvent> WATER_FLOW_END = registerSoundEvents("water_flow_end");
 
     private static RegistryObject<SoundEvent> registerSoundEvents(String name) {
         return SOUND_EVENTS.register(name, () -> SoundEvent.createVariableRangeEvent(

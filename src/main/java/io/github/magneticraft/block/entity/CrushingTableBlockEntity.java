@@ -56,10 +56,6 @@ public class CrushingTableBlockEntity extends BlockEntity {
         return this.level.getRecipeManager().getRecipeFor(CrushingTableRecipe.Type.INSTANCE, container, level);
     }
 
-    private boolean stackHasValidRecipe(ItemStack stack) {
-        return this.getStackRecipe(stack).isPresent();
-    }
-
     private boolean containsValidRecipe() {
         return this.getStackRecipe(inventory.getStackInSlot(SLOT_ACTIVE)).isPresent();
     }
@@ -140,11 +136,9 @@ public class CrushingTableBlockEntity extends BlockEntity {
             if (stack.is(MGCTags.Items.HAMMERS)) {
                 stack = doesPlayerHaveLastCrafted(player);
             }
-            if (stackHasValidRecipe(stack)) {
-                progress = 0;
-                ItemStack insert = stack.split(1);
-                inventory.insertItem(SLOT_ACTIVE, insert, false);
-            }
+            progress = 0;
+            ItemStack insert = stack.split(1);
+            inventory.insertItem(SLOT_ACTIVE, insert, false);
         } else {
             if (stack.is(MGCTags.Items.HAMMERS) && containsValidRecipe()) {
                 craftItem(stack);

@@ -104,9 +104,9 @@ public class RecipeProvider extends net.minecraft.data.recipes.RecipeProvider im
         SluiceBoxRecipeBuilder builder =  SluiceBoxRecipeBuilder.sluiceBox(
                 Ingredient.of(MGCItems.ROCKY_CHUNKS.get(input).get()), MGCItems.CHUNKS.get(input).get());
         for (MGCResource resource : dusts) {
-            builder = builder.addOptional(MGCItems.DUSTS.get(resource).get(), 0.15F);
+            builder = builder.additionalResult(MGCItems.DUSTS.get(resource).get(), 0.15F);
         }
-        builder = builder.addOptional(Items.COBBLESTONE, 0.15F);
+        builder = builder.additionalResult(Items.COBBLESTONE, 0.15F);
         builder.save(consumer, recipeLoc);
     }
 
@@ -177,15 +177,15 @@ public class RecipeProvider extends net.minecraft.data.recipes.RecipeProvider im
 
         recipeLoc = ResourceLocation.fromNamespaceAndPath(
                 Magneticraft.MODID, "smelting/" + getSmeltingRecipeName(MGCBlocks.BURNT_LIMESTONE.get()));
-        SimpleCookingRecipeBuilder.smelting(Ingredient.of(MGCBlocks.BURNT_LIMESTONE.get()), RecipeCategory.BUILDING_BLOCKS,
-                MGCBlocks.LIMESTONE.get(), 0.1F, 200)
+        SimpleCookingRecipeBuilder.smelting(Ingredient.of(MGCBlocks.LIMESTONE.get()), RecipeCategory.BUILDING_BLOCKS,
+                MGCBlocks.BURNT_LIMESTONE.get(), 0.1F, 200)
                 .unlockedBy(getHasName(MGCBlocks.LIMESTONE.get()), has(MGCBlocks.LIMESTONE.get()))
                 .save(consumer, recipeLoc);
 
         recipeLoc = ResourceLocation.fromNamespaceAndPath(
                 Magneticraft.MODID, "smelting/" + getSmeltingRecipeName(MGCBlocks.BURNT_LIMESTONE_COBBLE.get()));
-        SimpleCookingRecipeBuilder.smelting(Ingredient.of(MGCBlocks.BURNT_LIMESTONE_COBBLE.get()), RecipeCategory.BUILDING_BLOCKS,
-                        MGCBlocks.LIMESTONE_COBBLE.get(), 0.1F, 200)
+        SimpleCookingRecipeBuilder.smelting(Ingredient.of(MGCBlocks.LIMESTONE_COBBLE.get()), RecipeCategory.BUILDING_BLOCKS,
+                        MGCBlocks.BURNT_LIMESTONE_COBBLE.get(), 0.1F, 200)
                 .unlockedBy(getHasName(MGCBlocks.LIMESTONE_COBBLE.get()), has(MGCBlocks.LIMESTONE_COBBLE.get()))
                 .save(consumer, recipeLoc);
 
@@ -315,14 +315,14 @@ public class RecipeProvider extends net.minecraft.data.recipes.RecipeProvider im
         recipeLoc = ResourceLocation.fromNamespaceAndPath(
                 Magneticraft.MODID, "manual_sluicing/" + getItemName(Items.FLINT));
         SluiceBoxRecipeBuilder.sluiceBox(Ingredient.of(Items.GRAVEL), Items.FLINT)
-                .addOptional(Items.FLINT, 0.15F)
+                .additionalResult(Items.FLINT, 0.15F)
                 .save(consumer, recipeLoc);
 
         recipeLoc = ResourceLocation.fromNamespaceAndPath(
                 Magneticraft.MODID, "manual_sluicing/" + getItemName(Items.GOLD_NUGGET));
-        SluiceBoxRecipeBuilder builder = SluiceBoxRecipeBuilder.sluiceBox(Ingredient.of(ItemTags.SAND), Items.GOLD_NUGGET);
-        for (int i = 0; i < 9; i ++) {
-            builder.addOptional(Items.GOLD_NUGGET, 1.0F / ( (1 << i) * 100 ) );
+        SluiceBoxRecipeBuilder builder = SluiceBoxRecipeBuilder.sluiceBox(Ingredient.of(ItemTags.SAND), Items.GOLD_NUGGET.getDefaultInstance(), 0.01F);
+        for (int i = 1; i < 9; i ++) {
+            builder.additionalResult(Items.GOLD_NUGGET, 1.0F / ( (1 << i) * 100 ) );
         }
         builder.save(consumer, recipeLoc);
 
@@ -339,7 +339,5 @@ public class RecipeProvider extends net.minecraft.data.recipes.RecipeProvider im
         sluiceChunk(consumer, MGCResource.SILVER, MGCResource.LEAD);
         sluiceChunk(consumer, MGCResource.TIN, MGCResource.IRON, MGCResource.ALUMINIUM);
         sluiceChunk(consumer, MGCResource.ZINC, MGCResource.NICKEL, MGCResource.TIN);
-
-
     }
 }

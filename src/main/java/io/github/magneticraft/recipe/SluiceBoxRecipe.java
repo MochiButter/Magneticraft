@@ -1,6 +1,7 @@
 package io.github.magneticraft.recipe;
 
 import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import io.github.magneticraft.Magneticraft;
 import net.minecraft.core.NonNullList;
@@ -15,21 +16,16 @@ import net.minecraft.world.level.Level;
 import org.apache.commons.lang3.tuple.ImmutablePair;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
-import java.util.List;
-
 public class SluiceBoxRecipe implements Recipe<SimpleContainer> {
     private final Ingredient inputItem;
-    private final ItemStack result;
-    private final List<ImmutablePair<ItemStack, Float>> optionalResults;
+    private final NonNullList<ImmutablePair<ItemStack, Float>> results;
     private final ResourceLocation id;
 
     public static final String TYPE_STRING = "sluice_box";
 
-    public SluiceBoxRecipe(Ingredient inputItem, ItemStack result, List<ImmutablePair<ItemStack, Float>> additionalResults, ResourceLocation id) {
+    public SluiceBoxRecipe(Ingredient inputItem, NonNullList<ImmutablePair<ItemStack, Float>> results, ResourceLocation id) {
         this.inputItem = inputItem;
-        this.result = result;
-        this.optionalResults = additionalResults;
+        this.results = results;
         this.id = id;
     }
 
@@ -43,7 +39,7 @@ public class SluiceBoxRecipe implements Recipe<SimpleContainer> {
 
     @Override
     public ItemStack assemble(SimpleContainer pContainer, RegistryAccess pRegistryAccess) {
-        return result.copy();
+        return results.get(0).left.copy();
     }
 
     @Override
@@ -60,11 +56,11 @@ public class SluiceBoxRecipe implements Recipe<SimpleContainer> {
 
     @Override
     public ItemStack getResultItem(RegistryAccess pRegistryAccess) {
-        return result.copy();
+        return results.get(0).left.copy();
     }
 
-    public List<ImmutablePair<ItemStack, Float>> getOptionalResults() {
-        return optionalResults;
+    public NonNullList<ImmutablePair<ItemStack, Float>> getResults() {
+        return results;
     }
 
     @Override
@@ -94,45 +90,47 @@ public class SluiceBoxRecipe implements Recipe<SimpleContainer> {
 
         @Override
         public SluiceBoxRecipe fromJson(ResourceLocation pRecipeId, JsonObject pSerializedRecipe) {
-            ItemStack result = ShapedRecipe.itemStackFromJson(GsonHelper.getAsJsonObject(pSerializedRecipe, "result"));
             Ingredient input = Ingredient.fromJson(GsonHelper.getAsJsonObject(pSerializedRecipe, "ingredient"), false);
 
-            List<ImmutablePair<ItemStack, Float>> optionalResults = new ArrayList<>();
-            if (pSerializedRecipe.has("optional_results")) {
-                JsonArray optionalResultsJson = GsonHelper.getAsJsonArray(pSerializedRecipe, "optional_results");
-                for (int i = 0; i < optionalResultsJson.size(); i ++) {
-                    JsonObject itemChancePairJson = optionalResultsJson.get(i).getAsJsonObject();
-                    ItemStack item = ShapedRecipe.itemStackFromJson(GsonHelper.getAsJsonObject(itemChancePairJson, "result"));
-                    Float chance = GsonHelper.getAsFloat(itemChancePairJson, "chance");
-                    optionalResults.add(new ImmutablePair<>(item, chance));
+            NonNullList<ImmutablePair<ItemStack, Float>> results = NonNullList.create();
+            JsonArray resultsArray = GsonHelper.getAsJsonArray(pSerializedRecipe, "results");
+            for (JsonElement resultArrayElement : resultsArray.asList()) {
+                JsonObject resultPair = resultArrayElement.getAsJsonObject();
+                ItemStack item = ShapedRecipe.itemStackFromJson(GsonHelper.getAsJsonObject(resultPair, "result"));
+                float chance;
+                if (resultPair.has("chance")) {
+                    chance = GsonHelper.getAsFloat(resultPair, "chance");
+                } else {
+                    chance = 1.0F;
                 }
+                results.add(ImmutablePair.of(item, chance));
             }
-            return new SluiceBoxRecipe(input, result, optionalResults, pRecipeId);
+
+            return new SluiceBoxRecipe(input, results, pRecipeId);
         }
 
         @Override
         public @Nullable SluiceBoxRecipe fromNetwork(ResourceLocation pRecipeId, FriendlyByteBuf pBuffer) {
             Ingredient input = Ingredient.fromNetwork(pBuffer);
-            ItemStack result = pBuffer.readItem();
 
-            List<ImmutablePair<ItemStack, Float>> optionalResults = new ArrayList<>();
-            int optionalResultCount = pBuffer.readInt();
-            for (int i = 0; i < optionalResultCount; i ++) {
+            NonNullList<ImmutablePair<ItemStack, Float>> results = NonNullList.create();
+            int resultCount = pBuffer.readInt();
+            for (int i = 0; i < resultCount; i ++) {
                 ItemStack item = pBuffer.readItem();
                 Float chance = pBuffer.readFloat();
-                optionalResults.add(new ImmutablePair<>(item, chance));
+                results.add(ImmutablePair.of(item, chance));
             }
-            return new SluiceBoxRecipe(input, result, optionalResults, pRecipeId);
+
+            return new SluiceBoxRecipe(input, results, pRecipeId);
         }
 
         @Override
         public void toNetwork(FriendlyByteBuf pBuffer, SluiceBoxRecipe pRecipe) {
             pRecipe.inputItem.toNetwork(pBuffer);
-            pBuffer.writeItemStack(pRecipe.getResultItem(null), false);
 
-            int optionalResultCount = pRecipe.optionalResults.size();
-            pBuffer.writeInt(optionalResultCount);
-            for (ImmutablePair<ItemStack, Float> itemChancePair : pRecipe.optionalResults) {
+            int resultCount = pRecipe.getResults().size();
+            pBuffer.writeInt(resultCount);
+            for (ImmutablePair<ItemStack, Float> itemChancePair : pRecipe.getResults()) {
                 pBuffer.writeItemStack(itemChancePair.left, false);
                 pBuffer.writeFloat(itemChancePair.right);
             }

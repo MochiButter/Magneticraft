@@ -3,6 +3,7 @@ package io.github.magneticraft.block.entity;
 import io.github.magneticraft.block.SluiceBoxBlock;
 import io.github.magneticraft.recipe.SluiceBoxRecipe;
 import io.github.magneticraft.register.MGCBlockEntities;
+import io.github.magneticraft.register.MGCSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
@@ -10,6 +11,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
@@ -24,7 +26,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -39,7 +40,6 @@ import org.apache.commons.lang3.tuple.ImmutablePair;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.List;
 import java.util.Optional;
 
 public class SluiceBoxBlockEntity extends BlockEntity {
@@ -97,6 +97,25 @@ public class SluiceBoxBlockEntity extends BlockEntity {
         Containers.dropContents(level, worldPosition, container);
     }
 
+    @Override
+    public AABB getRenderBoundingBox() {
+        BlockPos pos = getBlockPos();
+        return new AABB(pos.offset(-1, 0, -1), pos.offset(2, 2, 2));
+    }
+
+    private static SluiceBoxBlockEntity getChainSluice(Level level, BlockPos blockPos, BlockState blockState) {
+        Direction direction = blockState.getValue(SluiceBoxBlock.FACING);
+        BlockPos chainPos = blockPos.relative(direction, 2).below();
+        BlockEntity blockEntityAtChainPos = level.getBlockEntity(chainPos);
+        return (blockEntityAtChainPos instanceof SluiceBoxBlockEntity chainBlockEntity) ? chainBlockEntity : null;
+    }
+
+    private static void playWaterFlowSound(Level level, BlockPos blockPos, BlockState blockState) {
+        boolean hasChainableSluice = getChainSluice(level, blockPos, blockState) != null;
+        SoundEvent waterSound = hasChainableSluice ? MGCSounds.WATER_FLOW.get() : MGCSounds.WATER_FLOW_END.get();
+        level.playSound(null, blockPos, waterSound, SoundSource.BLOCKS, 1.0F, 1.0F);
+    }
+
     public InteractionResult onUse(BlockState pState, Level pLevel, BlockPos pPos, Player pPlayer, InteractionHand pHand) {
         if (pLevel.isClientSide) {
             return InteractionResult.SUCCESS;
@@ -129,6 +148,8 @@ public class SluiceBoxBlockEntity extends BlockEntity {
                 pPlayer.setItemInHand(pHand, fluidActionResult.getResult());
             }
 
+            playWaterFlowSound(pLevel, pPos, pState);
+
             // ensure the client has the most up-to-date data needed for animation
             pLevel.sendBlockUpdated(pPos, pState, pState, Block.UPDATE_CLIENTS);
             return InteractionResult.CONSUME;
@@ -141,12 +162,6 @@ public class SluiceBoxBlockEntity extends BlockEntity {
         }
     }
 
-    @Override
-    public AABB getRenderBoundingBox() {
-        BlockPos pos = getBlockPos();
-        return new AABB(pos.offset(-1, 0, -1), pos.offset(2, 2, 2));
-    }
-
     public static void tick(Level level, BlockPos blockPos, BlockState blockState, SluiceBoxBlockEntity sluiceBoxBlockEntity) {
         if (sluiceBoxBlockEntity.progress > 0) {
             sluiceBoxBlockEntity.progress --;
@@ -156,40 +171,44 @@ public class SluiceBoxBlockEntity extends BlockEntity {
             }
 
             if (sluiceBoxBlockEntity.progress == TRIGGER_CHAIN_TICKS) {
-                Direction direction = blockState.getValue(SluiceBoxBlock.FACING);
-                BlockPos chainPos = blockPos.relative(direction, 2).below();
-                BlockEntity blockEntityAtChainPos = level.getBlockEntity(chainPos);
-                if (blockEntityAtChainPos instanceof SluiceBoxBlockEntity chainBlockEntity) {
+                SluiceBoxBlockEntity chainBlockEntity = getChainSluice(level, blockPos, blockState);
+                if (chainBlockEntity != null) {
                     chainBlockEntity.progress = SIEVE_DURATION_TICKS;
                     chainBlockEntity.setChanged();
+                    BlockState chainBlockState = chainBlockEntity.getBlockState();
+                    BlockPos chainBlockPos = chainBlockEntity.getBlockPos();
+                    playWaterFlowSound(level, chainBlockPos, chainBlockState);
+                    level.sendBlockUpdated(chainBlockPos, chainBlockState, chainBlockState, Block.UPDATE_CLIENTS);
                 }
             } else if (sluiceBoxBlockEntity.progress == 0) {
                 ItemStack ingredientStack = sluiceBoxBlockEntity.inventory.getStackInSlot(0);
                 Optional<SluiceBoxRecipe> recipe = getRecipeOfStack(level, ingredientStack);
 
                 if (recipe.isPresent()) {
-                    ItemStack guaranteedOutput = recipe.get().getResultItem(null);
-                    List<ImmutablePair<ItemStack, Float>> optionalOutputs = recipe.get().getOptionalResults();
+                    NonNullList<ImmutablePair<ItemStack, Float>> recipeResults = recipe.get().getResults();
 
                     RandomSource random = level.getRandom();
-                    NonNullList<ItemStack> dropList = NonNullList.withSize(optionalOutputs.size() + 1, ItemStack.EMPTY);
+                    NonNullList<ItemStack> dropList = NonNullList.create();
 
-                    dropList.set(0, guaranteedOutput.copyWithCount(ingredientStack.getCount()));
-                    for (int i = 0; i < optionalOutputs.size(); i ++) {
+                    for (ImmutablePair<ItemStack, Float> recipeResult : recipeResults) {
                         int outputAmount = 0;
-                        for (int j = 0; j < ingredientStack.getCount(); j ++) {
-                            if (random.nextFloat() < optionalOutputs.get(i).right) {
+                        for (int j = 0; j < ingredientStack.getCount(); j++) {
+                            if (random.nextFloat() < recipeResult.right) {
                                 outputAmount++;
                             }
                         }
-                        dropList.set(i + 1, optionalOutputs.get(i).left.copyWithCount(outputAmount));
+                        if (outputAmount > 0) {
+                            dropList.add(recipeResult.left.copyWithCount(outputAmount));
+                        }
                     }
 
-                    Direction direction = blockState.getValue(SluiceBoxBlock.FACING);
-                    Vec3 dropPos = blockPos.relative(direction, 1).getCenter().add(0.0D, -0.3125D, 0.0D);
-                    for (ItemStack dropStack : dropList) {
-                        ItemEntity droppedRandomItem = new ItemEntity(level, dropPos.x, dropPos.y, dropPos.z, dropStack, 0.0D, 0.0D, 0.0D);
-                        level.addFreshEntity(droppedRandomItem);
+                    if (!dropList.isEmpty()) {
+                        Direction direction = blockState.getValue(SluiceBoxBlock.FACING);
+                        Vec3 dropPos = blockPos.relative(direction, 1).getCenter().add(0.0D, -0.3125D, 0.0D);
+                        for (ItemStack dropStack : dropList) {
+                            ItemEntity droppedRandomItem = new ItemEntity(level, dropPos.x, dropPos.y, dropPos.z, dropStack, 0.0D, 0.0D, 0.0D);
+                            level.addFreshEntity(droppedRandomItem);
+                        }
                     }
 
                     // this will call setChanged

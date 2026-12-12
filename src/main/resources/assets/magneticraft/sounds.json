@@ -13,5 +13,17 @@
       "magneticraft:crushing_hit2",
       "magneticraft:crushing_hit3"
     ]
+  },
+  "water_flow": {
+    "subtitles": "sounds.magneticraft.water_flow",
+    "sounds": [
+      "magneticraft:water_flow"
+    ]
+  },
+  "water_flow_end": {
+    "subtitles": "sounds.magneticraft.water_flow_end",
+    "sounds": [
+      "magneticraft:water_flow_end"
+    ]
   }
 }
