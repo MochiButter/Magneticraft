@@ -10,6 +10,8 @@ bottom of this changelog.
 - Crushing Table: block, recipe type, JEI plugin
 - Sluice Box: block, recipe type, JEI plugin
 - Limestone block set
+- Ores and blocks for Cobalt, Lead, Sulfur, and Tungsten
+- World generation for ores and limestone
 - Crafting materials
 
 # Differences to Magneticraft 2.8.5

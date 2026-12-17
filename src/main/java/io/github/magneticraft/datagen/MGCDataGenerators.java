@@ -33,5 +33,7 @@ public class MGCDataGenerators {
         generator.addProvider(event.includeServer(), new ItemTagsProvider(packOutput, lookupProvider,
                 blockTags.contentsGetter(), existingFileHelper));
 
+        generator.addProvider(event.includeServer(), new WorldGenProvider(packOutput, lookupProvider));
+
     }
 }

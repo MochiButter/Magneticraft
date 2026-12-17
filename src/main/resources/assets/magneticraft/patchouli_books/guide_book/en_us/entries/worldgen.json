@@ -4,8 +4,10 @@
   "category": "magneticraft:getting_started",
   "pages": [
     {
-      "type": "patchouli:text",
-      "text": "Magneticraft adds four new ores: Galena (Lead), Wolframite (Tungsten), Cobaltite (Cobalt), and Pyrite (Sulfur)."
+      "type": "patchouli:spotlight",
+      "title": "Ores",
+      "item": "magneticraft:ore_cobalt,magneticraft:ore_pyrite,magneticraft:ore_lead,magneticraft:ore_tungsten",
+      "text": "Magneticraft adds four new ores: Galena (Lead), Wolframite (Tungsten), Cobaltite (Cobalt), and Pyrite (Sulfur). Pyrite can be commonly found near the surface. Cobalt and Tungsten can be found rarely deep underground. Lead can be commonly found at any depth level."
     }
   ]
 }
